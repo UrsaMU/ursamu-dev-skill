@@ -2,16 +2,22 @@
 
 # @lhi/ursamu-dev
 
-A complete development toolkit for writing UrsaMU plugins and commands with an AI coding agent. Install the skill once and your agent knows the full UrsaMU development pipeline — correct import paths, plugin architecture, security patterns, and the six-stage **Design → Generate → Audit → Refine → Test → Docs** workflow.
+OpenCode V2 plugin + CLI toolkit for UrsaMU plugin and command development. Registers the six-stage workflow, static audit, scaffold, and offline API lookup as an agent skill and MCP server.
 
-> Targets **`@ursamu/ursamu` ≥ 2.3.4** (engine v2.x). Plugin authors still on v1.9.x should pin `@lhi/ursamu-dev@^1` until upgrading.
+Add it in `opencode.json(c)`:
+
+```json
+{ "plugins": ["@lhi/ursamu-dev"] }
+```
+
+> Targets **`@ursamu/ursamu` ≥ 2.3.4**. Older v1.9.x users should pin `@lhi/ursamu-dev@^1`.
 
 ## What's new in 2.2.0
 
-- **MCP tools (`ursamu-mcp`)** — agents can `audit_scan`, `scaffold_plugin`, `lookup_api`, `list_official_packages`, `project_scan`, and manage `.ursamu-stage` without inventing shell commands. See [docs/mcp.md](docs/mcp.md).
-- **Agent Plugins 1.0** — root `plugin.json` + `mcp.json`; content under `skills/` (portable package format).
-- **Skill prefers tools** when MCP is connected; CLIs remain the human/CI path.
-- Layout: `skill/` → `skills/ursamu-dev/`; companions live under `skills/` too.
+- OpenCode V2 plugin entry (`opencode.js` + `plugin.json` + `mcp.json`).
+- MCP tools (`ursamu-mcp`) — `audit_scan`, `scaffold_plugin`, `lookup_api`, `list_official_packages`, `project_scan`, stage management.
+- Skills live under `skills/ursamu-dev/` (portable Agent Plugins layout).
+- CLI commands still work for humans and CI.
 
 See [CHANGELOG.md](CHANGELOG.md) for 2.1.0 / 2.0.0 history.
 
@@ -29,52 +35,42 @@ See [CHANGELOG.md](CHANGELOG.md) for 2.1.0 / 2.0.0 history.
 
 ## Quick Start
 
+OpenCode V2 registers the plugin from `opencode.json(c)`. CLI and MCP still work for humans and other agents.
+
 ```bash
-# Install the skill (Claude Code by default)
+# One-time install (any agent)
 npx @lhi/ursamu-dev
 
-# Recommended setup commands:
-ursamu-dev --install-hooks          # git pre-commit hook: blocks commits that fail ursamu-audit
-ursamu-dev --install-claude-hooks   # Claude Code PreToolUse stage-gate (different hook — see below)
-ursamu-audit --fix                  # auto-repair the two most common violations
-ursamu-audit --watch                # live violation diff on every file save
+# Git pre-commit hook (blocks commits that fail audit)
+ursamu-dev --install-hooks
 
-# MCP (Agent Plugins / MCP-capable clients): point at ursamu-mcp or ./bin/mcp.js
+# Claude Code PreToolUse stage-gate (opt-in, see below)
+ursamu-dev --install-claude-hooks
+
+# Live repair / watch
+ursamu-audit --fix
+ursamu-audit --watch
+
+# MCP clients
 ursamu-mcp --list-tools
 ```
 
-Then activate the skill in your agent:
+Activate in OpenCode:
 
 ```
 /ursamu-dev
 ```
 
-### Two different "install-hooks" flags — don't conflate them
-
-| Flag | Target | What it does |
-|------|--------|--------------|
-| `--install-hooks` | `.git/hooks/pre-commit` | Installs a **git pre-commit** hook that runs `npx ursamu-audit --no-hints` before every commit. Idempotent. |
-| `--install-claude-hooks` | `~/.claude/settings.json` | Merges the **Claude Code PreToolUse** stage-gate entry. Idempotent, makes a `.bak` on first modify, preserves unrelated keys, removable via `--uninstall-claude-hooks`. |
-
 ## Claude Code stage-gate hook (opt-in)
 
-The stage-gate blocks Write/Edit into your plugin tree until you've confirmed a Stage-0 design plan. It enforces the six-stage workflow at the tool layer rather than relying on the agent to remember.
+Blocks Write/Edit into the plugin tree until a Stage-0 design plan exists.
 
 ```bash
-# Install (idempotent, opt-in only — not bundled with --claude / --all)
 ursamu-dev --install-claude-hooks
-
-# Opt out
 ursamu-dev --uninstall-claude-hooks
 ```
 
-How it works:
-
-- Marker file: `.ursamu-stage` (per-project, git-ignored). Run `skills/ursamu-dev/hooks/advance-stage.sh` to move forward through the pipeline.
-- **Sibling-repo safety**: the hook only fires when a co-located `deno.json` references `@ursamu/ursamu`, so unrelated repos are unaffected.
-- **Fails open**: if neither `jq` nor `python3` is available, the hook does not block.
-
-See `skills/ursamu-dev/hooks/README.md` for details.
+Uses `.ursamu-stage` marker (git-ignored). Only fires in repos that contain a `deno.json` referencing `@ursamu/ursamu`. See `skills/ursamu-dev/hooks/README.md`.
 
 ## Trigger evals
 
