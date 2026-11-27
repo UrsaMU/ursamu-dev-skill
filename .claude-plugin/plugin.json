@@ -1,0 +1,10 @@
+{
+  "name": "ursamu-dev",
+  "version": "2.2.0",
+  "description": "UrsaMU plugin/command development: six-stage workflow, static audit, scaffold, and offline API lookup via MCP.",
+  "author": {
+    "name": "Lemuel Lee Canady, Jr."
+  },
+  "license": "MIT",
+  "keywords": ["ursamu", "mush", "deno", "typescript", "audit", "scaffold", "mcp"]
+}

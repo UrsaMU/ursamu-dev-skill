@@ -6,27 +6,26 @@ A complete development toolkit for writing UrsaMU plugins and commands with an A
 
 > Targets **`@ursamu/ursamu` ≥ 2.3.4** (engine v2.x). Plugin authors still on v1.9.x should pin `@lhi/ursamu-dev@^1` until upgrading.
 
-## What's new in 2.1.0
+## What's new in 2.2.0
 
-- **SKILL.md refactored** for progressive disclosure — a thin 108-line router that loads per-stage references from `skill/references/stage-N-*.md` only when needed. Worked end-to-end example moved to [`skill/references/example-gold.md`](skill/references/example-gold.md).
-- **Optional Claude Code stage-gate hook** (`skill/hooks/`) — a PreToolUse hook that blocks `Write` / `Edit` / `NotebookEdit` into the plugin tree until a Stage-0 design plan is confirmed via a `.ursamu-stage` marker. Fails open when `jq`/`python3` are unavailable. Co-located `deno.json` check protects sibling repos.
-- **`--install-claude-hooks` / `--uninstall-claude-hooks` CLI flags** — idempotent, opt-in install of the stage-gate into `~/.claude/settings.json`. Not auto-applied by `--claude` / `--all`.
-- **Trigger evals** (`skill/evals/`) — 10 should-trigger + 10 should-not-trigger near-miss prompts plus a programmatic runner that uses Claude Haiku as a judge across a curated 15-skill catalog. (Proxy, not the real skill loader — see caveat below.)
-- **SKILL.md description rewritten** to eliminate trigger collisions with `mush-architect`, `tdd-workflows-tdd-cycle`, `tdd-audit`, `code-reviewer`, `sdd`, and `documentation`. Explicitly excludes RhostMUSH / PennMUSH / TinyMUX softcode.
-- **316 tests across 5 suites**, including new `test:claude-hooks` (10 cases) and `test:evals` (15 cases).
+- **MCP tools (`ursamu-mcp`)** — agents can `audit_scan`, `scaffold_plugin`, `lookup_api`, `list_official_packages`, `project_scan`, and manage `.ursamu-stage` without inventing shell commands. See [docs/mcp.md](docs/mcp.md).
+- **Agent Plugins 1.0** — root `plugin.json` + `mcp.json`; content under `skills/` (portable package format).
+- **Skill prefers tools** when MCP is connected; CLIs remain the human/CI path.
+- Layout: `skill/` → `skills/ursamu-dev/`; companions live under `skills/` too.
 
-See [CHANGELOG.md](CHANGELOG.md) for the full 2.0.0 + 2.1.0 history (engine v2.x alignment, new extension points: `engine:ready`, `registerCmdMiddleware`, `registerLockFunc` with `&&`/`||`, `registerFormatHandler` / `resolveFormat`, `joinSocketToRoom` + `socketId`, native `header` / `divider` / `footer`; `rhost-vision` removed).
+See [CHANGELOG.md](CHANGELOG.md) for 2.1.0 / 2.0.0 history.
 
 ## Tools
 
 | Tool | What it does | Needs LLM? |
 |------|-------------|-----------|
 | `ursamu-dev` | Install the skill into your AI agent | No |
+| `ursamu-mcp` | MCP stdio server (audit, scaffold, API lookup, stage) | No |
 | `ursamu-audit` | Static analysis — catch violations before CI does | No |
 | `ursamu-scaffold` | Generate correct plugin boilerplate — including help files and version wiring | No |
 | `ursamu-docs` | Run any skill stage against your source to produce docs | Yes |
-| `skill/hooks/` | Optional Claude Code PreToolUse stage-gate (opt-in) | No |
-| `skill/evals/` | Trigger evals — paste mode + programmatic Haiku judge runner | Optional |
+| `skills/ursamu-dev/hooks/` | Optional Claude Code PreToolUse stage-gate (opt-in) | No |
+| `skills/ursamu-dev/evals/` | Trigger evals — paste mode + programmatic Haiku judge runner | Optional |
 
 ## Quick Start
 
@@ -39,6 +38,9 @@ ursamu-dev --install-hooks          # git pre-commit hook: blocks commits that f
 ursamu-dev --install-claude-hooks   # Claude Code PreToolUse stage-gate (different hook — see below)
 ursamu-audit --fix                  # auto-repair the two most common violations
 ursamu-audit --watch                # live violation diff on every file save
+
+# MCP (Agent Plugins / MCP-capable clients): point at ursamu-mcp or ./bin/mcp.js
+ursamu-mcp --list-tools
 ```
 
 Then activate the skill in your agent:
@@ -68,22 +70,22 @@ ursamu-dev --uninstall-claude-hooks
 
 How it works:
 
-- Marker file: `.ursamu-stage` (per-project, git-ignored). Run `skill/hooks/advance-stage.sh` to move forward through the pipeline.
+- Marker file: `.ursamu-stage` (per-project, git-ignored). Run `skills/ursamu-dev/hooks/advance-stage.sh` to move forward through the pipeline.
 - **Sibling-repo safety**: the hook only fires when a co-located `deno.json` references `@ursamu/ursamu`, so unrelated repos are unaffected.
 - **Fails open**: if neither `jq` nor `python3` is available, the hook does not block.
 
-See `skill/hooks/README.md` for details.
+See `skills/ursamu-dev/hooks/README.md` for details.
 
 ## Trigger evals
 
-Evals live under `skill/evals/`: 10 should-trigger + 10 should-not-trigger near-miss prompts, each naming the sibling skill it should route to. Run modes:
+Evals live under `skills/ursamu-dev/evals/`: 10 should-trigger + 10 should-not-trigger near-miss prompts, each naming the sibling skill it should route to. Run modes:
 
 ```bash
 # Paste mode — copies prompts to your clipboard, you paste into Claude
-bash skill/evals/run.sh
+bash skills/ursamu-dev/evals/run.sh
 
 # Programmatic — Claude Haiku as judge model over a curated 15-skill catalog
-ANTHROPIC_API_KEY=... node skill/evals/run-programmatic.js
+ANTHROPIC_API_KEY=... node skills/ursamu-dev/evals/run-programmatic.js
 ```
 
 > **Honest caveat:** the programmatic runner is a proxy. It asks Haiku to choose from a hand-curated skill catalog — it does **not** invoke the real Claude Code skill loader. Treat the score as a regression signal for description/trigger drift, not a ground-truth pass/fail.
@@ -91,6 +93,7 @@ ANTHROPIC_API_KEY=... node skill/evals/run-programmatic.js
 ## Documentation
 
 - [Installation & Setup](docs/install.md) — platforms, companion skills, pre-commit hook, activating the skill
+- [MCP tools](docs/mcp.md) — `ursamu-mcp` tool list, Agent Plugins wiring, security model
 - [ursamu-audit](docs/audit.md) — checks reference, auto-fix, watch mode, JSON output, CI integration
 - [ursamu-scaffold](docs/scaffold.md) — options, name rules, generated files, adding commands
 - [ursamu-docs](docs/docs-generator.md) — provider setup, options, output layout, CI integration
@@ -100,31 +103,27 @@ ANTHROPIC_API_KEY=... node skill/evals/run-programmatic.js
 - [Contributing](docs/contributing.md) — adding checks, testing locally, test suite layout
 - [Changelog](CHANGELOG.md) — release history
 
-## Skill structure (2.1.0+)
+## Skill structure (2.2.0+)
 
-The skill is a thin router that loads stage references on demand:
+Agent Plugins layout — thin router loads stage references on demand:
 
 ```
-skill/
-├── SKILL.md                       # 108-line router
-├── references/
-│   ├── stage-0-design.md
-│   ├── stage-1-generate.md
-│   ├── stage-2-audit.md
-│   ├── stage-3-refine.md
-│   ├── stage-4-test.md
-│   ├── stage-5-docs.md
-│   ├── example-gold.md            # full worked example
-│   └── api-reference.md           # regenerated from engine docs/llms.md + v2.x appendix
-├── hooks/                         # optional PreToolUse stage-gate
-└── evals/                         # trigger evals + programmatic runner
+plugin.json / mcp.json
+skills/
+├── ursamu-dev/
+│   ├── SKILL.md                   # router + MCP tool table
+│   ├── references/                # stages, api-reference, official-packages
+│   ├── hooks/                     # optional PreToolUse stage-gate
+│   └── evals/
+└── <companion skills>/
+bin/mcp.js                         # ursamu-mcp
 ```
 
 ## Requirements
 
 - **Node.js 18+** (ESM required)
 - Git (for `--install-hooks`)
-- An LLM API key — Anthropic, Google, or OpenAI (for `ursamu-docs`, and optionally for `skill/evals/run-programmatic.js`)
+- An LLM API key — Anthropic, Google, or OpenAI (for `ursamu-docs`, and optionally for `skills/ursamu-dev/evals/run-programmatic.js`)
 - UrsaMU engine target: **`@ursamu/ursamu` ≥ 2.3.4**
 
 ## License

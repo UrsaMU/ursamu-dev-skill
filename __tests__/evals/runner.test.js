@@ -1,5 +1,5 @@
 /**
- * Tests for skill/evals/run-programmatic.js
+ * Tests for skills/ursamu-dev/evals/run-programmatic.js
  *
  * The real runner hits the Anthropic API. These tests exercise the pure
  * comparator + eval-loading logic without touching the network.
@@ -15,10 +15,10 @@ import {
   buildSystemPrompt,
   readUrsamuDevDescription,
   SIBLING_CATALOG,
-} from "../../skill/evals/run-programmatic.js";
+} from "../../skills/ursamu-dev/evals/run-programmatic.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const EVALS_PATH = resolve(__dirname, "..", "..", "skill", "evals", "evals.json");
+const EVALS_PATH = resolve(__dirname, "..", "..", "skills", "ursamu-dev", "evals", "evals.json");
 
 describe("comparePrediction — should_trigger", () => {
   const item = { id: "st-01", expect_skill: "ursamu-dev" };

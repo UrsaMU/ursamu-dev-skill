@@ -1,0 +1,17 @@
+{
+  "description": "UrsaMU Stage 0 design gate — blocks Write/Edit into plugin trees until design_confirmed",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/ursamu-dev/hooks/pretool-stage-gate.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

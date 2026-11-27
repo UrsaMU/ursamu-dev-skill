@@ -20,7 +20,7 @@ provider-specific SDKs or adapter layers are needed.
 | Module | Responsibility |
 |--------|---------------|
 | `lib/llm.js` | Resolves provider name (or auto-detects from env) → configured `OpenAI` client + model string. Validates custom base URLs against SSRF. |
-| `lib/prompts.js` | Reads `skill/SKILL.md`, extracts the `## Stage N —` section as a trimmed string for use as the LLM system prompt. |
+| `lib/prompts.js` | Reads `skills/ursamu-dev/SKILL.md`, extracts the `## Stage N —` section as a trimmed string for use as the LLM system prompt. |
 | `lib/scanner.js` | Globs `--src` for `commands/*.ts` and `plugins/<name>/` directories, reads file content, returns `SourceUnit[]`. |
 | `lib/writer.js` | Parses labeled sections from the LLM response (`### 5a`, `### 5b`, etc.), maps each to an output path, writes files. Supports default (artifact tree) and `--patch` (write alongside source) modes. |
 

@@ -74,3 +74,8 @@ As of v2.x, `ursamu-docs --api-key <key>` is **rejected at parse time** to
 prevent secrets from leaking into shell history and `ps`-style process
 listings. Use `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GOOGLE_API_KEY` (or
 `LLM_API_KEY` for custom providers) as environment variables only.
+
+## MCP tools
+
+`ursamu-mcp` reuses the same path containment (`assertSafePath` / cwd-only writes)
+as the CLIs. No network tools are exposed. See [mcp.md](./mcp.md).

@@ -1,16 +1,16 @@
 # Trigger Evals
 
-Skills are matched by their frontmatter `description:` field. The `skill/evals/`
+Skills are matched by their frontmatter `description:` field. The `skills/ursamu-dev/evals/`
 suite tests whether the loader (or a faithful proxy of it) actually routes the
 prompts we expect to `ursamu-dev` — and **doesn't** route near-miss prompts
 that belong to sibling skills.
 
-Canonical reference: `skill/evals/README.md`. This page covers the parts worth
+Canonical reference: `skills/ursamu-dev/evals/README.md`. This page covers the parts worth
 knowing without reading the runner source.
 
 ## Pattern
 
-`skill/evals/evals.json` holds two buckets of 10 prompts each:
+`skills/ursamu-dev/evals/evals.json` holds two buckets of 10 prompts each:
 
 - **`should_trigger`** — prompts that must select `ursamu-dev`. UrsaMU-specific
   markers (`addCmd`, `IPlugin`, `gameHooks`, `jsr:@ursamu/ursamu`, etc.) are
@@ -31,12 +31,12 @@ Re-run the suite whenever you change:
 ```bash
 npm run test:evals
 # or, against the Anthropic SDK directly:
-ANTHROPIC_API_KEY=sk-ant-... node skill/evals/run-programmatic.js
+ANTHROPIC_API_KEY=sk-ant-... node skills/ursamu-dev/evals/run-programmatic.js
 ```
 
 Output is one line per prompt — `PASS|FAIL  expected: X  predicted: Y  conf: 0.NN`
 — a summary, and a grouped failure list. Full per-prompt records (predicted
-skill, confidence, reasoning, tokens) land in `skill/evals/last-run.json`
+skill, confidence, reasoning, tokens) land in `skills/ursamu-dev/evals/last-run.json`
 (gitignored).
 
 ## The judge-model proxy caveat
@@ -54,7 +54,7 @@ real signal to tighten the description.
 
 ## Interpreting a failure
 
-1. Open `skill/evals/last-run.json`, find the failed entry.
+1. Open `skills/ursamu-dev/evals/last-run.json`, find the failed entry.
 2. Read `predicted`, `confidence`, and `reasoning`.
 3. Diagnose:
    - **Description issue** — tighten the SKILL.md frontmatter to disambiguate

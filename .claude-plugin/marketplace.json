@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ursamu-dev",
+  "description": "UrsaMU development toolkit: six-stage skill pipeline, MCP tools, audit, and scaffold.",
+  "owner": {
+    "name": "Lemuel Lee Canady, Jr."
+  },
+  "plugins": [
+    {
+      "name": "ursamu-dev",
+      "description": "UrsaMU plugin/command development — design → generate → audit → refine → test → docs, with MCP tools.",
+      "version": "2.2.0",
+      "author": {
+        "name": "Lemuel Lee Canady, Jr."
+      },
+      "source": "./",
+      "category": "development",
+      "keywords": ["ursamu", "mush", "deno", "typescript", "mcp", "audit"]
+    }
+  ]
+}

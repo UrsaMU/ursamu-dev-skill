@@ -9,7 +9,7 @@ available.
 ## v2.x extension points
 
 The skill and `api-reference.md` document the following v2.x additions
-(authoritative coverage lives in `skill/references/api-reference.md`):
+(authoritative coverage lives in `skills/ursamu-dev/references/api-reference.md`):
 
 | API | Engine version | Notes |
 |-----|----------------|-------|
@@ -58,22 +58,16 @@ do not register `+help`, `@dig`, or `+channel` names).
 │       ├── templates.js # all file template strings
 │       └── writer.js    # validates names, resolves paths, writes files
 │
-├── skill/
-│   ├── SKILL.md                     # thin router (v2.1.0 split)
-│   ├── references/
-│   │   ├── api-reference.md         # authoritative UrsaMU SDK reference
-│   │   ├── official-packages.md     # first-party @ursamu/* package catalog
-│   │   ├── stage-0-design.md
-│   │   ├── stage-1-generate.md
-│   │   ├── stage-2-audit.md
-│   │   ├── stage-3-refine.md
-│   │   ├── stage-4-test.md
-│   │   ├── stage-5-docs.md
-│   │   └── example-gold.md          # full worked example
-│   ├── hooks/                       # optional PreToolUse stage-gate (v2.1.0)
-│   └── evals/                       # trigger evals (v2.1.0)
-│
-├── companion-skills/                # installed alongside ursamu-dev
+├── plugin.json / mcp.json           # Agent Plugins 1.0 + stdio MCP
+├── bin/mcp.js                       # ursamu-mcp
+├── lib/mcp/, lib/stage.js, lib/api-index.js
+├── skills/
+│   ├── ursamu-dev/                  # primary skill
+│   │   ├── SKILL.md
+│   │   ├── references/
+│   │   ├── hooks/
+│   │   └── evals/
+│   └── <companions>/                # typescript-expert, game-development, …
 └── __tests__/
 ```
 
@@ -99,8 +93,12 @@ bin/docs.js
 bin/cli.js
   └── lib/hooks.js             (installHook, findGitRoot)
   └── lib/claude-hooks.js      (installClaudeStageGate, uninstallClaudeStageGate)
+
+bin/mcp.js
+  └── lib/mcp/server.js        (JSON-RPC stdio)
+  └── lib/mcp/tools.js         → audit/service, scaffold/service, stage, api-index, scanner
 ```
 
-See `skill/references/api-reference.md` for engine-side API shapes;
+See `skills/ursamu-dev/references/api-reference.md` for engine-side API shapes;
 [hooks.md](./hooks.md) for the stage-gate marker; [audit.md](./audit.md) for
 the 18-check audit invariants.

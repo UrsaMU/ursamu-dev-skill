@@ -13,9 +13,23 @@
 # Install the skill into your default AI agent (Claude Code)
 npx @lhi/ursamu-dev
 
-# Or install globally to use the CLIs without npx
+# Or install globally to use the CLIs + MCP without npx
 npm install -g @lhi/ursamu-dev
 ```
+
+## MCP server (Agent Plugins / tool-capable clients)
+
+This package is also an **[Agent Plugins](https://agent-plugins.org/) 1.0**
+directory (`plugin.json`, `mcp.json`, `skills/`). The stdio MCP server exposes
+audit, scaffold, API lookup, and stage tools — same security model as the CLIs.
+
+```bash
+ursamu-mcp --list-tools
+# or: node path/to/@lhi/ursamu-dev/bin/mcp.js
+```
+
+Wire `ursamu-mcp` (or `./bin/mcp.js` from the package root) as a stdio MCP server
+in your client. Full tool list and threat model: [mcp.md](./mcp.md).
 
 ## Platform Flags
 
@@ -29,14 +43,39 @@ By default, installs for **Claude Code**. Pass one or more flags to target other
 | `--codex` | Codex CLI | `~/.codex/skills/ursamu-dev/` (or `$CODEX_HOME/skills/`) |
 | `--antigravity` | Antigravity | `~/.antigravity/skills/ursamu-dev/` |
 | `--opencode` | OpenCode | `~/.config/opencode/agents/ursamu-dev.md` |
+| `--pi` | Pi | `~/.pi/agent/skills/ursamu-dev/` |
 | `--all` | Every platform above | — |
 
 ```bash
 npx @lhi/ursamu-dev --all                    # install everywhere
+npx @lhi/ursamu-dev --pi                     # Pi (~/.pi/agent/skills)
 npx @lhi/ursamu-dev --claude --opencode      # two specific platforms
 npx @lhi/ursamu-dev --dry-run --all          # preview without writing
 npx @lhi/ursamu-dev --claude --no-companions # skip companion skills
 ```
+
+### OpenCode plugin (V2)
+
+`--opencode` installs the `ursamu-dev` agent file. To also load the skill
+source, MCP server, and engine reference, register this package as an
+OpenCode V2 plugin in `~/.config/opencode/opencode.json(c)` (global) or the
+project's `opencode.json(c)`. Use the **package directory** — not the
+`opencode.js` file — or OpenCode logs
+`configured plugin path must be a directory`:
+
+```jsonc
+{
+  "plugins": [
+    "/abs/path/to/ursamu-dev-pkg",
+  ],
+}
+```
+
+The entry point is `opencode.js` (see `main` in `package.json`). It exports a
+V2 definition (`{ id: "ursamu-dev", setup(ctx) }`) that registers `skills/`
+via `ctx.skill`, `bin/mcp.js` via `ctx.mcp`, and the UrsaMU engine checkout
+via `ctx.reference`. Inside a project checkout you can alternatively drop a
+shim in `.opencode/plugins/` that re-exports the package entry.
 
 ## Companion Skills
 
@@ -53,7 +92,12 @@ Installed alongside `ursamu-dev` on every skills-dir platform:
 | `readme` | README writing |
 | `api-documentation` | API reference patterns |
 
-When targeting Claude Code, the installer also sets up the `@lhi/tdd-audit` toolchain automatically.
+Stage 4b OWASP remediation (`/tdd-audit`) is optional and separate. Install it
+yourself when you want it:
+
+```bash
+npx @lhi/tdd-audit --local --claude
+```
 
 ## Hook Flags — Two Different Things
 

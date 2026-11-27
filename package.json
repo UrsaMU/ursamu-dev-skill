@@ -1,25 +1,33 @@
 {
   "name": "@lhi/ursamu-dev",
-  "version": "2.1.0",
-  "description": "UrsaMU development skill installer for Claude Code, Gemini CLI, Cursor, Codex, Antigravity, and OpenCode.",
+  "version": "2.2.0",
+  "description": "UrsaMU development skill, MCP tools, and installer for Claude Code, Gemini CLI, Cursor, Codex, Antigravity, OpenCode, and Pi.",
   "type": "module",
-  "main": "bin/cli.js",
+  "main": "opencode.js",
+  "exports": {
+    ".": "./opencode.js",
+    "./cli": "./bin/cli.js"
+  },
   "bin": {
     "ursamu-dev": "bin/cli.js",
     "ursamu-docs": "bin/docs.js",
     "ursamu-audit": "bin/audit.js",
-    "ursamu-scaffold": "bin/scaffold.js"
+    "ursamu-scaffold": "bin/scaffold.js",
+    "ursamu-mcp": "bin/mcp.js",
+    "ursamu-stage": "bin/stage.js"
   },
   "files": [
     "bin/",
     "lib/",
-    "skill/",
-    "companion-skills/",
-    "docs/"
+    "skills/",
+    "docs/",
+    "opencode.js",
+    "plugin.json",
+    "mcp.json"
   ],
   "scripts": {
     "test": "node bin/cli.js --dry-run --all",
-    "test:security": "node --test __tests__/security/codex-home-traversal.test.js",
+    "test:security": "node --test __tests__/security/codex-home-traversal.test.js __tests__/security/mcp-path-traversal.test.js",
     "test:docs": "node --test __tests__/docs/llm.test.js __tests__/docs/scanner.test.js __tests__/docs/writer.test.js __tests__/security/ssrf-base-url.test.js __tests__/security/path-traversal-src.test.js __tests__/security/arbitrary-write-out.test.js __tests__/security/nan-numeric-args.test.js __tests__/security/unbounded-scan.test.js __tests__/security/patch-mode-write.test.js __tests__/security/missing-arg.test.js __tests__/security/codex-home-traversal.test.js",
     "test:audit": "node --test __tests__/audit/checks.test.js __tests__/audit/runner.test.js __tests__/audit/fixer.test.js",
     "test:scaffold": "node --test __tests__/scaffold/templates.test.js __tests__/scaffold/writer.test.js",
@@ -27,6 +35,10 @@
     "test:claude-hooks": "node --test __tests__/cli/install-claude-hooks.test.js",
     "test:deno": "node --test __tests__/scaffold/deno-check.test.js",
     "test:evals": "node --test __tests__/evals/runner.test.js",
+    "test:stage": "node --test __tests__/stage/stage.test.js",
+    "test:api-index": "node --test __tests__/api-index/api-index.test.js",
+    "test:mcp": "node --test __tests__/mcp/mcp.test.js __tests__/security/mcp-path-traversal.test.js",
+    "test:project-info": "node --test __tests__/project-info/project-info.test.js",
     "docs": "node bin/docs.js"
   },
   "devDependencies": {
@@ -43,6 +55,7 @@
     "cursor",
     "codex",
     "antigravity",
+    "pi",
     "ai-agent",
     "typescript",
     "deno"
@@ -50,7 +63,6 @@
   "author": "Lemuel Lee Canady, Jr.",
   "license": "MIT",
   "dependencies": {
-    "@lhi/tdd-audit": "file:../tdd-audit",
     "openai": "^6.32.0"
   },
   "engines": {

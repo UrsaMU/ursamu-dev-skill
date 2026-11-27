@@ -5,17 +5,24 @@ import { join, dirname, resolve } from "path";
 import { homedir } from "os";
 import { fileURLToPath } from "url";
 import { spawnSync } from "child_process";
-import { createRequire } from "module";
 import { installHook } from "../lib/hooks.js";
 import { installClaudeStageGate, uninstallClaudeStageGate } from "../lib/claude-hooks.js";
-
-const require = createRequire(import.meta.url);
+import { formatMcpConfigHelp } from "../lib/mcp-config.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
-const SKILL_DIR      = join(__dirname, "..", "skill");
-const COMPANION_DIR  = join(__dirname, "..", "companion-skills");
+const SKILL_DIR      = join(__dirname, "..", "skills", "ursamu-dev");
+const SKILLS_ROOT    = join(__dirname, "..", "skills");
 const HOME           = homedir();
+
+/** Companion skill directory names (everything under skills/ except ursamu-dev). */
+export function listCompanionNames() {
+  if (!existsSync(SKILLS_ROOT)) return [];
+  return readdirSync(SKILLS_ROOT, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && d.name !== "ursamu-dev")
+    .map((d) => d.name)
+    .sort();
+}
 
 // ── CODEX_HOME validation ──────────────────────────────────────────────────
 // Exported for testing. Resolves CODEX_HOME to an absolute path and verifies
@@ -39,13 +46,14 @@ export function resolveCodexHome(envValue, home) {
 
 // ── Platform definitions ───────────────────────────────────────────────────
 
-const PLATFORMS = {
+export const PLATFORMS = {
   claude:      { type: "skills-dir", dir: join(HOME, ".claude",  "skills") },
   gemini:      { type: "skills-dir", dir: join(HOME, ".gemini",  "skills") },
   cursor:      { type: "skills-dir", dir: join(HOME, ".cursor",  "skills") },
   codex:       { type: "skills-dir", dir: resolveCodexHome(process.env.CODEX_HOME, HOME) },
   antigravity: { type: "skills-dir", dir: join(HOME, ".antigravity", "skills") },
   opencode:    { type: "opencode-agent", dir: join(HOME, ".config", "opencode", "agents") },
+  pi:          { type: "skills-dir", dir: join(HOME, ".pi", "agent", "skills") },
 };
 
 // ── Installers ─────────────────────────────────────────────────────────────
@@ -71,13 +79,14 @@ export function installSkillsDir(name, destBase, dryRun) {
 }
 
 export function installCompanions(destBase, dryRun) {
-  if (!existsSync(COMPANION_DIR)) return;
-  const skills = readdirSync(COMPANION_DIR, { withFileTypes: true })
-    .filter(d => d.isDirectory())
+  if (!existsSync(SKILLS_ROOT)) return;
+  // All Agent Plugins skills except the primary ursamu-dev orchestrator
+  const skills = readdirSync(SKILLS_ROOT, { withFileTypes: true })
+    .filter(d => d.isDirectory() && d.name !== "ursamu-dev")
     .map(d => d.name);
 
   for (const skill of skills) {
-    const src  = join(COMPANION_DIR, skill);
+    const src  = join(SKILLS_ROOT, skill);
     const dest = join(destBase, skill);
     console.log(`  → ${dest}`);
     if (dryRun) { console.log("    dry-run — skipped"); continue; }
@@ -138,26 +147,48 @@ const isMain = (() => {
 if (isMain) {
   const args = process.argv.slice(2);
 
-  // Scaffold subcommand: npx @lhi/ursamu-dev scaffold <name> [options]
+  // Subcommands — always exit immediately after spawn
   if (args[0] === "scaffold") {
     const scaffoldBin = join(__dirname, "scaffold.js");
     const result = spawnSync(process.execPath, [scaffoldBin, ...args.slice(1)], { stdio: "inherit" });
     process.exit(result.status ?? 0);
   }
+  if (args[0] === "mcp") {
+    const mcpBin = join(__dirname, "mcp.js");
+    const result = spawnSync(process.execPath, [mcpBin, ...args.slice(1)], { stdio: "inherit" });
+    process.exit(result.status ?? 0);
+  }
+  if (args[0] === "stage") {
+    const stageBin = join(__dirname, "stage.js");
+    const result = spawnSync(process.execPath, [stageBin, ...args.slice(1)], { stdio: "inherit" });
+    process.exit(result.status ?? 0);
+  }
+
+  if (args.includes("--print-mcp-config")) {
+    process.stdout.write(formatMcpConfigHelp());
+    process.exit(0);
+  }
 
   if (args.includes("--help") || args.includes("-h")) {
+    const companions = listCompanionNames().join(", ") || "(none)";
     console.log(`
 @lhi/ursamu-dev — UrsaMU dev skill installer + toolkit
 
 Usage:
   npx @lhi/ursamu-dev [options]              Install the skill into your AI agent
   npx @lhi/ursamu-dev scaffold <name> [...]  Generate a new plugin scaffold
+  npx @lhi/ursamu-dev mcp [--list-tools]     Run MCP stdio server (or list tools)
+  npx @lhi/ursamu-dev stage <cmd>            Manage .ursamu-stage marker
 
-Scaffold subcommand (runs in your terminal — not inside Claude):
+Scaffold:
   npx @lhi/ursamu-dev scaffold <name>
   npx @lhi/ursamu-dev scaffold <name> --with-routes --with-tests
   npx @lhi/ursamu-dev scaffold <name> --add-command "+cmd-name"
-  npx @lhi/ursamu-dev scaffold --help        Show scaffold-specific help
+
+Stage marker:
+  npx @lhi/ursamu-dev stage init --feature +gold
+  npx @lhi/ursamu-dev stage confirm
+  npx @lhi/ursamu-dev stage show | to 2 | reset | clear
 
 Skill installer options:
   --claude        Install to ~/.claude/skills        (Claude Code)
@@ -166,32 +197,31 @@ Skill installer options:
   --codex         Install to ~/.codex/skills         (Codex CLI)
   --antigravity   Install to ~/.antigravity/skills   (Antigravity)
   --opencode      Install to ~/.config/opencode/agents (OpenCode)
+  --pi            Install to ~/.pi/agent/skills      (Pi)
   --all           Install to all platforms above
   --no-companions Skip companion skills installation
   --install-hooks Add ursamu-audit to your git pre-commit hook
   --install-claude-hooks   Install Claude Code PreToolUse stage-gate hook
-                           into ~/.claude/settings.json (opt-in; survives uninstall)
-  --uninstall-claude-hooks Remove the stage-gate entry from ~/.claude/settings.json
+  --uninstall-claude-hooks Remove the stage-gate entry from settings
+  --print-mcp-config       Print paste-ready MCP client config snippets
   --dry-run       Show what would be installed without writing files
   --help          Show this help
 
 Default: --claude
 
 Companion skills installed alongside ursamu-dev:
-  game-development, typescript-expert, typescript-advanced-types,
-  tdd-workflows-tdd-cycle, error-handling-patterns,
-  docs-architect, readme, api-documentation, deno-runtime-expert,
-  mush-softcode-bridge, owasp-game-security, websocket-protocol-expert
+  ${companions}
+
+Also: ursamu-audit · ursamu-scaffold · ursamu-mcp · ursamu-stage · ursamu-docs
 
 Examples:
   npx @lhi/ursamu-dev                                 Install skill for Claude Code
-  npx @lhi/ursamu-dev scaffold greeter                Generate a new greeter plugin
-  npx @lhi/ursamu-dev scaffold faction-board --with-tests  Generate plugin + test files
-  npx @lhi/ursamu-dev --opencode                      Install for OpenCode
-  npx @lhi/ursamu-dev --all                           Install for every platform
-  npx @lhi/ursamu-dev --install-hooks                 Add pre-commit audit hook
+  npx @lhi/ursamu-dev scaffold greeter
+  npx @lhi/ursamu-dev mcp --list-tools
+  npx @lhi/ursamu-dev --print-mcp-config
+  npx @lhi/ursamu-dev --install-hooks
 `);
-    process.stdout.write("", () => process.exit(0));
+    process.exit(0);
   }
 
   // ── --install-claude-hooks / --uninstall-claude-hooks (standalone) ────────
@@ -216,7 +246,7 @@ Examples:
       console.error(`  ✗ ${e.message}`);
       process.exit(1);
     }
-    process.stdout.write("", () => process.exit(0));
+    process.exit(0);
   }
 
   if (args.includes("--uninstall-claude-hooks")) {
@@ -239,7 +269,7 @@ Examples:
       console.error(`  ✗ ${e.message}`);
       process.exit(1);
     }
-    process.stdout.write("", () => process.exit(0));
+    process.exit(0);
   }
 
   // ── --install-hooks (standalone — does not require platform flags) ────────
@@ -265,7 +295,7 @@ Examples:
         break;
     }
     if (dryRun) console.log("  (dry-run — nothing written)");
-    process.stdout.write("", () => process.exit(0));
+    process.exit(0);
   }
 
   const DRY_RUN       = args.includes("--dry-run");
@@ -304,31 +334,13 @@ Examples:
     console.log();
   }
 
-  // ── tdd-audit toolchain ──────────────────────────────────────────────────
-  // Runs after ALL skills (primary + companions) are written.
-  // Currently supports --claude only; expand as tdd-audit gains multi-platform flags.
-
-  if (!DRY_RUN && targets.has("claude")) {
-    console.log("Installing @lhi/tdd-audit toolchain...");
-    try {
-      const tddBin = require.resolve("@lhi/tdd-audit");
-      const result = spawnSync(process.execPath, [tddBin, "--claude", "--skip-scan"], {
-        stdio: "inherit",
-      });
-      if (result.status !== 0) {
-        console.error("  ✗ tdd-audit install failed (non-zero exit)");
-      }
-    } catch (e) {
-      console.error(`  ✗ tdd-audit not found: ${e.message}`);
-    }
-    console.log();
-  }
-
   const exitCode = passed === targets.size ? 0 : 1;
   const finalMsg = exitCode === 0
-    ? `Done. Run /ursamu-dev in your agent to activate.\n`
+    ? `Done. Run /ursamu-dev in your agent to activate.\n` +
+      `MCP: ursamu-dev --print-mcp-config   Stage: ursamu-stage --help\n`
     : `Completed with errors (${passed}/${targets.size} installed).\n`;
 
-  process.stdout.write(finalMsg, () => process.exit(exitCode));
+  console.log(finalMsg);
+  process.exit(exitCode);
 }
 /* node:coverage enable */

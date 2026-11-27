@@ -3,7 +3,7 @@
 Scans `.ts` and `.js` source files for violations of the UrsaMU Stage 2 audit invariants. No LLM — pure static analysis built to run in CI.
 
 > **Skill checklist vs. static checks.** The Stage 2 *skill* checklist in
-> `skill/references/stage-2-audit.md` has **18 items** as of v2.0.0 — the 15
+> `skills/ursamu-dev/references/stage-2-audit.md` has **18 items** as of v2.0.0 — the 15
 > below plus three v2.x additions: **`format-pair`** (`registerFormatHandler` /
 > `unregisterFormatHandler` parity with identical references),
 > **`middleware`** (`registerCmdMiddleware` calls `next()` or short-circuits

@@ -1,10 +1,10 @@
 # Claude Code PreToolUse Stage-Gate Hook
 
-The `skill/hooks/` directory ships an optional Claude Code PreToolUse hook
+The `skills/ursamu-dev/hooks/` directory ships an optional Claude Code PreToolUse hook
 that converts the Stage 0 design-confirmation gate from a soft instruction
 into a deterministic block on `Write`, `Edit`, and `NotebookEdit` tool calls.
 
-Canonical reference: `skill/hooks/README.md`. This page covers the parts
+Canonical reference: `skills/ursamu-dev/hooks/README.md`. This page covers the parts
 worth documenting at the package level — the marker schema, distribution,
 failure modes, and the rationale for *not* auto-advancing.
 
@@ -40,12 +40,12 @@ If any condition is false, the hook exits 0 and Claude Code proceeds normally.
 ```
 
 Per-project local state — add `.ursamu-stage` to `.gitignore`. Manage it via
-`skill/hooks/advance-stage.sh` (`--init`, `--confirm-design`, `--to <n>`,
+`skills/ursamu-dev/hooks/advance-stage.sh` (`--init`, `--confirm-design`, `--to <n>`,
 `--clear`, `--reset`).
 
 ## Distribution
 
-The hook lives in `skill/hooks/` and ships with the skill payload — `--claude`
+The hook lives in `skills/ursamu-dev/hooks/` and ships with the skill payload — `--claude`
 installs the scripts to `~/.claude/skills/ursamu-dev/hooks/`. The settings
 patch is a **separate, opt-in** step:
 

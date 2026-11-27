@@ -8,15 +8,33 @@ import assert from "node:assert/strict";
 import {
   mkdirSync, rmSync, existsSync, writeFileSync, readdirSync, cpSync, readFileSync, chmodSync,
 } from "fs";
-import { join, resolve } from "path";
-import { tmpdir } from "os";
+import { join } from "path";
+import { homedir } from "os";
 
 import {
   resolveCodexHome,
   installSkillsDir,
   installCompanions,
   installOpenCode,
+  PLATFORMS,
 } from "../../bin/cli.js";
+
+// ── PLATFORMS ─────────────────────────────────────────────────────────────────
+
+describe("PLATFORMS", () => {
+  it("includes pi as a skills-dir target under ~/.pi/agent/skills", () => {
+    assert.ok(PLATFORMS.pi, "pi platform must be defined");
+    assert.equal(PLATFORMS.pi.type, "skills-dir");
+    assert.equal(
+      PLATFORMS.pi.dir,
+      join(homedir(), ".pi", "agent", "skills"),
+    );
+  });
+
+  it("includes pi in --all via Object.keys", () => {
+    assert.ok(Object.keys(PLATFORMS).includes("pi"));
+  });
+});
 
 // ── resolveCodexHome ──────────────────────────────────────────────────────────
 

@@ -54,7 +54,7 @@ Plugin names must:
 **Valid:** `greeter`, `my-plugin`, `faction-board`  
 **Invalid:** `MyPlugin`, `my_plugin`, `123bad`, `../evil`, `mail`, `bbs`, `combat`
 
-Official names are refused so you install/extend the real package instead of scaffolding a fork. Catalog: `skill/references/official-packages.md` and `lib/official-packages.js`. Pass `--force` only when authoring the official package itself.
+Official names are refused so you install/extend the real package instead of scaffolding a fork. Catalog: `skills/ursamu-dev/references/official-packages.md` and `lib/official-packages.js`. Pass `--force` only when authoring the official package itself.
 
 ## Generated Files
 

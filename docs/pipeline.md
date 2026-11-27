@@ -3,21 +3,21 @@
 When `/ursamu-dev` is active, the agent follows a six-stage pipeline for every task.
 
 ```
-Stage 0 — Design    → Design Plan + Decision Log     (skill/references/stage-0-design.md)
-Stage 1 — Generate  → Working code                   (skill/references/stage-1-generate.md)
-Stage 2 — Audit     → Audit Report <N>/<TOTAL>       (skill/references/stage-2-audit.md)
-Stage 3 — Refine    → Fixed code                     (skill/references/stage-3-refine.md)
-Stage 4 — Test      → Deno tests + /tdd-audit        (skill/references/stage-4-test.md)
-Stage 5 — Docs      → Help + JSDoc + README          (skill/references/stage-5-docs.md)
+Stage 0 — Design    → Design Plan + Decision Log     (skills/ursamu-dev/references/stage-0-design.md)
+Stage 1 — Generate  → Working code                   (skills/ursamu-dev/references/stage-1-generate.md)
+Stage 2 — Audit     → Audit Report <N>/<TOTAL>       (skills/ursamu-dev/references/stage-2-audit.md)
+Stage 3 — Refine    → Fixed code                     (skills/ursamu-dev/references/stage-3-refine.md)
+Stage 4 — Test      → Deno tests + /tdd-audit        (skills/ursamu-dev/references/stage-4-test.md)
+Stage 5 — Docs      → Help + JSDoc + README          (skills/ursamu-dev/references/stage-5-docs.md)
 ```
 
 ## Layout (v2.1.0)
 
-`skill/SKILL.md` is a thin (~150-line) router. Per-stage guidance lives in
-`skill/references/stage-N-*.md` and is loaded only when that stage is active —
+`skills/ursamu-dev/SKILL.md` is a thin (~150-line) router. Per-stage guidance lives in
+`skills/ursamu-dev/references/stage-N-*.md` and is loaded only when that stage is active —
 this is a deliberate progressive-disclosure split done in v2.1.0 to stay under
 Anthropic's skill-size ceilings. The canonical worked example moved out of
-SKILL.md into `skill/references/example-gold.md`.
+SKILL.md into `skills/ursamu-dev/references/example-gold.md`.
 
 `SKILL.md` and the references are the authoritative source for every stage's
 contract. This page only summarises *what* the stages are and *how* they
@@ -25,8 +25,8 @@ compose — it does not restate the checklists.
 
 ## Stage 0 — Design
 
-The agent reads `skill/references/api-reference.md`,
-`skill/references/official-packages.md` (reuse mail/bbs/combat/jobs/… before
+The agent reads `skills/ursamu-dev/references/api-reference.md`,
+`skills/ursamu-dev/references/official-packages.md` (reuse mail/bbs/combat/jobs/… before
 scaffolding), and existing source before asking targeted clarifying questions,
 then produces a Design Plan (including a required `PKG:` line) that must be
 confirmed before Stage 1 writes any files.

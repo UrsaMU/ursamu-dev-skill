@@ -7,9 +7,38 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-09-04
+
 ### Added
 
-- **`skill/references/official-packages.md`** — catalog of first-party monorepo
+- **MCP server (`ursamu-mcp` / `bin/mcp.js`)** — stdio tools for
+  `audit_scan` / `audit_fix` / `audit_explain`, `scaffold_plugin` /
+  `scaffold_add_command`, `list_official_packages`, `lookup_api`,
+  `project_scan`, `project_info`, and `stage_*` marker ops. Docs: `docs/mcp.md`.
+- **Agent Plugins 1.0 package** — root `plugin.json` + `mcp.json`; skills
+  under `skills/` (orchestrator + companions).
+- **`ursamu-stage` CLI** — Node parity with `advance-stage.sh` / MCP `stage_*`.
+- **`ursamu-dev mcp` / `ursamu-dev stage` / `--print-mcp-config`** — discoverability.
+- **`lib/stage.js`**, **`lib/api-index.js`**, **`lib/project-info.js`**,
+  **`lib/audit/service.js`**, **`lib/scaffold/service.js`**, **`lib/mcp/*`**.
+- **Tests:** `test:mcp`, `test:stage`, `test:api-index`, `test:project-info`,
+  MCP path-traversal security cases.
+
+### Changed
+
+- **Layout:** `skill/` → `skills/ursamu-dev/`; `companion-skills/*` →
+  `skills/<name>/`. Installer paths updated.
+- **SKILL.md + stage-0..3 refs** — prefer MCP tools when available.
+- **CLI `--help` / hook installers** — `process.exit(0)` immediately (no race
+  that continued into skill install after help).
+
+### Added (earlier unreleased)
+
+- **`--pi` installer target.** Copies the skill (and companions) to
+  `~/.pi/agent/skills/ursamu-dev/`, which Pi scans globally. Included in
+  `--all`. Pi also reads `~/.agents/skills/`; this flag uses the Pi-specific
+  directory so other harnesses are not flooded.
+- **`skills/ursamu-dev/references/official-packages.md`** — catalog of first-party monorepo
   packages (`@ursamu/mail`, `@ursamu/bbs`, `@ursamu/combat`, `@ursamu/jobs`,
   `@ursamu/channels`, `@ursamu/help`, `@ursamu/builder`, `@ursamu/wiki`,
   combat-backed TTRPG systems, ai-gm, discord, map, vendor, lang, …). Includes
@@ -67,7 +96,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **SKILL.md split by stage.** Was 1110 lines / 5970 words (2.2× / 1.2× over the
   Anthropic ceilings). Now 108 lines / 852 words — a thin router that points at
   per-stage references. Each stage loads only when its work is active.
-- **New `skill/references/` files** carved from the old monolithic SKILL.md:
+- **New `skills/ursamu-dev/references/` files** carved from the old monolithic SKILL.md:
   - `stage-0-design.md`, `stage-1-generate.md`, `stage-2-audit.md`,
     `stage-3-refine.md`, `stage-4-test.md`, `stage-5-docs.md`
   - `example-gold.md` (full end-to-end worked example, moved out of SKILL.md)
@@ -87,13 +116,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added (skill-design state-of-the-art for May 2026)
 
-- **`skill/hooks/` — optional PreToolUse stage-gate.** Converts the soft "wait
+- **`skills/ursamu-dev/hooks/` — optional PreToolUse stage-gate.** Converts the soft "wait
   for design confirmation" into a deterministic block on Write/Edit/NotebookEdit
   calls into the plugin tree. Marker file is `.ursamu-stage` (git-ignored,
   per-project). Fails open if neither `jq` nor `python3` is present. Sibling-repo
   safety guaranteed by requiring co-located `deno.json` referencing
   `@ursamu/ursamu`. Includes `advance-stage.sh` helper and full README.
-- **`skill/evals/` — trigger evals.** 10 should-trigger + 10 should-not-trigger
+- **`skills/ursamu-dev/evals/` — trigger evals.** 10 should-trigger + 10 should-not-trigger
   near-miss prompts, each explicitly naming the sibling skill it *should* route
   to. Covers known collisions with `mush-architect`, `tdd-workflows-tdd-cycle`,
   `tdd-audit`, `code-reviewer`, `sdd`, `documentation`, and others. Includes
@@ -109,7 +138,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   skill loader — out of scope for this release; `evals/run.sh` is a v0 paste
   harness.
 - The PreToolUse hook is opt-in: users add the snippet to their
-  `~/.claude/settings.json` per `skill/hooks/README.md`. Auto-install via
+  `~/.claude/settings.json` per `skills/ursamu-dev/hooks/README.md`. Auto-install via
   `bin/cli.js --install-hooks` is queued for a follow-up release.
 - Package `files:` allowlist already includes `skill/`, so the new `hooks/`,
   `evals/`, and split `references/` directories ship without further changes.
@@ -123,7 +152,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Skill aligned with `@ursamu/ursamu` v2.3.4.** All references and guidance now
   target the v2.x engine. Plugin authors using v1.9.x should pin
   `@lhi/ursamu-dev@^1` until upgrading.
-- **`skill/references/api-reference.md` regenerated** from engine `docs/llms.md`
+- **`skills/ursamu-dev/references/api-reference.md` regenerated** from engine `docs/llms.md`
   (Mar 25 snapshot) plus a new "v2.x Additions" appendix covering APIs not yet in
   the auto-generated reference.
 - **`rhost-vision` removed** from skill guidance. Use the native v2.3.0+ layout
@@ -227,7 +256,7 @@ Patch: version bump to fix npm publish conflict (0.6.0 already on registry).
 
 ### Added
 
-- **API reference** synced to engine v1.9.22–23 in `skill/SKILL.md`.
+- **API reference** synced to engine v1.9.22–23 in `skills/ursamu-dev/SKILL.md`.
 - Prominent reference guidance section in the skill prompt.
 - `llms.md` mirrored in skill for LLM-accessible documentation.
 
@@ -268,4 +297,4 @@ Patch: version bump to fix npm publish conflict (0.6.0 already on registry).
 
 Early releases: skill installer (`bin/cli.js`), `--dry-run`, `--all` flag,
 multi-agent support (Claude Code, Gemini CLI, Cursor, Codex, Antigravity,
-OpenCode), `companion-skills/` directory.
+OpenCode), `skills/ (companions)` directory.
